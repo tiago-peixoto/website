@@ -1,4 +1,4 @@
-import { navigation, cameraZoom } from "./plaza-map.js";
+import { navigation, cameraZoom, depthRule, depthScale } from "./plaza-map.js";
 
 export async function startPlaza({ asset, dialog, interact, state, positionDialogue, experiments }) {
   const [courtyard, plazaNavigation, outside, study, layout] = await Promise.all([
@@ -21,6 +21,7 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
     outside: { art: outside, rules: navigation(outside), spawns: spawns(outside) },
     study: { art: study, rules: navigation(study), spawns: spawns(study) },
   };
+  for (const area of Object.values(areas)) area.depthRule = depthRule(area.art);
   const pressed = new Map();
   const held = new Map();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -31,7 +32,7 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
   const nearby = document.querySelector("#nearby");
   const host = document.querySelector("#plaza");
   const names = Object.fromEntries([...document.querySelectorAll("[data-action], [data-travel]")].map((button) => [button.dataset.action || button.dataset.travel, button.textContent]));
-  let game, scene, walker, shadow, water, shade, lampGlow, lampPool, studyGlow, studyShade, robotArm, robotFloor, robotPart, robotTray, fish, splash, daylight, areaId = "plaza", position;
+  let game, scene, walker, shadow, courtyardShadow, shade, lampGlow, lampPool, studyGlow, studyShade, robotArm, robotFloor, robotPart, robotTray, fish, splash, daylight, areaId = "plaza", position;
   let seenJump = state.pondJump, jumpTime = Infinity;
   let shiftHeld = false;
   const running = () => shiftHeld || runButton.getAttribute("aria-pressed") === "true";
@@ -53,9 +54,44 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
 
     function refresh() {
       walker.setPosition(position.x, position.y).setDepth(position.y);
+      const scale = depthScale(position.y, areas[areaId].depthRule);
+      const approved = walker.texture.key.startsWith("walker-approved");
+      if (approved) {
+        const size = Math.round(64 * scale);
+        // Resize in scene pixels first so camera enlargement repeats the approved native pixels.
+        const key = `walker-approved-${size}`;
+        if (!scene.textures.exists(key)) {
+          const texture = scene.textures.createCanvas(key, size * 4, size * 4);
+          texture.context.imageSmoothingEnabled = false;
+          const source = scene.textures.get("walker-approved").getSourceImage();
+          for (let frame = 0; frame < 16; frame++) {
+            const x = frame % 4, y = Math.floor(frame / 4);
+            texture.context.drawImage(source, x * 64, y * 64, 64, 64, x * size, y * size, size, size);
+            texture.add(frame, 0, x * size, y * size, size, size);
+          }
+          texture.refresh();
+        }
+        walker.setTexture(key, walker.frame.name).setScale(1).setOrigin(
+          (position.x - Math.round(position.x - size / 2)) / size,
+          (position.y - Math.round(position.y) + Math.round(61 * size / 64)) / size,
+        );
+      } else walker.setScale(areaId === "plaza" ? 1 : scale).setOrigin(0.5, 44 / 48);
       shadow.setPosition(position.x - 8, position.y - 3);
-      const tree = areas[areaId].objects.get("tree");
-      if (tree) tree.setAlpha(position.y < tree.depth && position.x + 10 > tree.x && position.x - 10 < tree.x + tree.width && position.y > tree.y ? 0.45 : 1);
+      shadow.setVisible(areaId !== "plaza");
+      courtyardShadow.setVisible(areaId === "plaza");
+      if (areaId === "plaza") {
+        const x = Math.round(position.x - 9 * scale), width = Math.round(18 * scale);
+        const inset = Math.round(position.x - 6 * scale) - x, upperWidth = Math.round(12 * scale);
+        const key = `courtyard-shadow-${width}-${upperWidth}-${inset}`;
+        if (!scene.textures.exists(key)) {
+          const texture = scene.textures.createCanvas(key, width + 2, 5);
+          texture.context.fillStyle = "rgba(42,27,24,.3)";
+          texture.context.fillRect(1, 2, width, 2);
+          texture.context.fillRect(1 + inset, 1, upperWidth, 1);
+          texture.refresh();
+        }
+        courtyardShadow.setTexture(key).setPosition(x - 1, Math.round(position.y) - 3);
+      }
       const near = areas[areaId].rules.nearby(position);
       const disabled = !near && !dialog.open;
       const label = dialog.open ? interactButton.dataset.speech : near ? names[near.name] : interactButton.dataset.idle;
@@ -110,7 +146,7 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
         if (areaId !== "study") visit("study");
         document.querySelector(".menu").open = false;
         camera.stopFollow();
-      } else camera.startFollow(walker, true, 1, 1, 0, 20);
+      } else camera.startFollow(walker, areaId !== "plaza", 1, 1, 0, 20);
       resize();
       refresh();
       fitHost();
@@ -126,10 +162,12 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
       areaId = id;
       for (const [key, area] of Object.entries(areas)) for (const image of area.display) image.setVisible(key === id);
       const area = areas[id];
+      // Canvas roundPixels adds half a source pixel to sprites, changing the approved silhouettes.
+      scene.cameras.main.setRoundPixels(id !== "plaza");
       const spawn = area.spawns[spawnName];
       position = { x: spawn.x, y: spawn.y, facing: spawn.facing };
       walker.anims.stop();
-      walker.setFrame(layout.directions.indexOf(position.facing) * layout.columns);
+      idle();
       scene.cameras.main.setBounds(0, 0, area.art.width * 16, area.art.height * 16);
       document.querySelector("#location").textContent = names[id];
       host.setAttribute("aria-label", names[id]);
@@ -140,6 +178,11 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
       resize();
       refresh();
       fitHost();
+    }
+
+    function idle() {
+      const approved = areaId === "plaza";
+      walker.setTexture(approved ? "walker-approved" : "walker", layout.directions.indexOf(position.facing) * (approved ? 4 : layout.columns));
     }
 
     function step(direction, distance) {
@@ -184,6 +227,7 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
       }
       for (const image of images) this.load.image(image, asset(`plaza-art/${image}`));
       this.load.spritesheet("walker", asset("plaza-art/walker-grounded.png"), { frameWidth: layout.cell[0], frameHeight: layout.cell[1] });
+      this.load.spritesheet("walker-approved", asset("plaza-art/walker-approved.png"), { frameWidth: 64, frameHeight: 64 });
     }
 
     function create() {
@@ -200,15 +244,10 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
               if (!object.gid || object.name === "walker" || object.name === "walker-shadow") continue;
               const tile = collection.tiles.find((tile) => tile.id === object.gid - collection.firstgid);
               const image = this.add.sprite(object.x, object.y, tile.image).setOrigin(0).setName(object.name);
+              image.setDisplaySize(object.width, object.height);
               image.setDepth(layer.name === "sorted" ? feet(object) : { shadow: -900, back: -500, water: -400, items: -300, front: 1000 }[layer.name]);
               area.display.push(image);
               area.objects.set(object.name, image);
-              if (layer.name === "water") {
-                water = image;
-                this.anims.create({ key: "water", repeat: -1, frameRate: 1000 / tile.animation[0].duration,
-                  frames: tile.animation.map((frame) => ({ key: collection.tiles.find((tile) => tile.id === frame.tileid).image })) });
-                water.play("water");
-              }
             }
           }
         }
@@ -220,10 +259,17 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
             }),
           }));
         }
+        layout.directions.forEach((direction, row) => this.anims.create({
+          key: `approved-walk-${direction}`, repeat: -1, frameRate: 1000 / 180,
+          frames: [1, 2, 3, 2].map((frame) => ({ key: "walker-approved", frame: row * 4 + frame })),
+        }));
         shadow = this.add.image(0, 0, "walker-shadow.png").setOrigin(0).setDepth(-200);
+        courtyardShadow = this.add.image(0, 0, "walker-shadow.png").setOrigin(0).setDepth(-200);
         walker = this.add.sprite(0, 0, "walker", 0).setOrigin(0.5, 44 / 48).setName("walker");
-        lampGlow = this.add.image(264, 163, "lamp-glow.png").setDepth(500).setAlpha(0.8).setName("lamp-glow");
-        lampPool = this.add.image(264, 211, "lamp-pool.png").setDepth(-250).setAlpha(0.45);
+        const lamp = areas.plaza.objects.get("lamp");
+        const lampX = lamp.x + lamp.displayWidth / 2;
+        lampGlow = this.add.image(lampX, lamp.y + 13, "lamp-glow.png").setDepth(500).setAlpha(0.8).setName("lamp-glow");
+        lampPool = this.add.image(lampX, lamp.depth, "lamp-pool.png").setDepth(-250).setAlpha(0.45);
         fish = this.add.image(318, 145, "fish.png").setDepth(500).setName("fish");
         splash = this.add.image(330, 145, "splash.png").setDepth(500).setName("splash");
         shade = this.add.rectangle(0, 0, 384, 256, 0x10192f, 0.62).setOrigin(0).setDepth(1500);
@@ -268,8 +314,7 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
         const sizeObserver = new ResizeObserver(fitHost);
         sizeObserver.observe(host);
         const setMotion = () => {
-          if (motion.matches) { water.anims.pause(); jumpTime = Infinity; }
-          else water.anims.resume();
+          if (motion.matches) jumpTime = Infinity;
         };
         setMotion();
         on(motion, "change", setMotion);
@@ -316,7 +361,7 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
         on(interactButton, "click", () => activate(interactButton));
         const placeDialogue = () => {
           const camera = scene.cameras.main;
-          const head = camera.matrixCombined.transformPoint(position.x, position.y - 32);
+          const head = camera.matrixCombined.transformPoint(position.x, walker.y - walker.displayOriginY * walker.scaleY);
           const feet = camera.matrixCombined.transformPoint(position.x, position.y);
           const bounds = canvas.getBoundingClientRect();
           const surface = document.querySelector("#board-surface");
@@ -353,10 +398,12 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
       if (splashing) splash.setAlpha(motion.matches ? 1 : 1 - (jumpTime - 900) / 350);
       const direction = !dialog.open && !experiments.current && !document.hidden && this.moveDirection();
       const gait = running() ? "run" : "walk";
-      if (direction && step(direction, Math.min(delta, 50) * layout.cycles[gait].speed / 1000) && !motion.matches) walker.play(`${gait}-${position.facing}`, true);
+      if (direction && step(direction, Math.min(delta, 50) * layout.cycles[gait].speed / 1000) && !motion.matches) {
+        walker.play(`${areaId === "plaza" && gait === "walk" ? "approved-" : ""}${gait}-${position.facing}`, true);
+      }
       else {
         walker.anims.stop();
-        walker.setFrame(layout.directions.indexOf(position.facing) * layout.columns);
+        idle();
       }
       refresh();
     }

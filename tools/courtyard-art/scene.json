@@ -1,0 +1,67 @@
+{
+  "perspective": {
+    "horizon": 46,
+    "referenceRow": 232,
+    "referenceScale": 1.1,
+    "far": 139,
+    "near": 232
+  },
+  "objects": [
+    {
+      "name": "door",
+      "x": 150,
+      "feet": 117,
+      "height": 112,
+      "box": [
+        117,
+        52,
+        184,
+        118
+      ],
+      "width": 113.6969696969697,
+      "source": "door-source.png"
+    },
+    {
+      "name": "bench",
+      "x": 323,
+      "feet": 111,
+      "height": 34,
+      "box": [
+        301,
+        85,
+        346,
+        111
+      ],
+      "width": 58.84615384615385,
+      "source": "bench-source.png"
+    },
+    {
+      "name": "plate",
+      "x": 69,
+      "feet": 141,
+      "height": 38,
+      "box": [
+        59,
+        110,
+        81,
+        141
+      ],
+      "width": 26.967741935483872,
+      "source": "plate-source.png"
+    },
+    {
+      "name": "lamp",
+      "x": 180,
+      "feet": 193,
+      "height": 92,
+      "width": 19.03448275862069,
+      "source": "lamp-source.png"
+    }
+  ],
+  "walker": {
+    "size": 64,
+    "foot": 61,
+    "farX": 158,
+    "nearX": 192
+  }
+}

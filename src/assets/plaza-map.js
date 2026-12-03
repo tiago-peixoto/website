@@ -1,5 +1,15 @@
 export const DIRECTIONS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
+export function depthRule(map) {
+  const properties = Object.fromEntries((map.properties || []).map(({ name, value }) => [name, value]));
+  if (properties.depthHorizon === undefined) return;
+  return { horizon: properties.depthHorizon, referenceRow: properties.depthReferenceRow, referenceScale: properties.depthReferenceScale };
+}
+
+export function depthScale(row, rule) {
+  return rule ? rule.referenceScale * (row - rule.horizon) / (rule.referenceRow - rule.horizon) : 1;
+}
+
 export function cameraZoom(width, height, mapWidth, mapHeight) {
   return Math.max(1, Math.ceil(Math.max(width / mapWidth, height / mapHeight)));
 }

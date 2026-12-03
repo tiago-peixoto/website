@@ -9,7 +9,7 @@
   "tileheight": 16,
   "infinite": false,
   "nextlayerid": 6,
-  "nextobjectid": 9,
+  "nextobjectid": 10,
   "tilesets": [{"firstgid": 1, "name": "blocked", "image": "plaza-art/terrain.png", "imagewidth": 128, "imageheight": 128, "tilewidth": 16, "tileheight": 16, "columns": 8, "tilecount": 64}],
   "layers": [
     {
@@ -30,10 +30,10 @@
         1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
         1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
         1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,
         1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,
         1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,
-        1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,
+        1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
         1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
         1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
         1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -50,9 +50,10 @@
       "opacity": 1,
       "visible": true,
       "objects": [
-        {"id": 1, "name": "lamp-base", "x": 261, "y": 205, "width": 7, "height": 8, "rotation": 0, "visible": true},
-        {"id": 2, "name": "tree-trunk", "x": 49, "y": 226, "width": 14, "height": 18, "rotation": 0, "visible": true},
-        {"id": 3, "name": "sign-posts", "x": 69, "y": 142, "width": 12, "height": 13, "rotation": 0, "visible": true}
+        {"id": 9, "name": "door-threshold", "x": 126, "y": 112, "width": 48, "height": 6, "rotation": 0, "visible": true},
+        {"id": 1, "name": "lamp-base", "x": 176, "y": 190, "width": 8, "height": 3, "rotation": 0, "visible": true},
+        {"id": 2, "name": "pond-rim", "x": 272, "y": 128, "width": 112, "height": 36, "rotation": 0, "visible": true},
+        {"id": 3, "name": "sign-posts", "x": 63, "y": 137, "width": 13, "height": 4, "rotation": 0, "visible": true}
       ]
     },
     {
@@ -64,9 +65,9 @@
       "opacity": 1,
       "visible": true,
       "objects": [
-        {"id": 4, "name": "university", "x": 136, "y": 112, "width": 48, "height": 16, "rotation": 0, "visible": true, "properties": []},
-        {"id": 6, "name": "lamp", "x": 261, "y": 205, "width": 7, "height": 8, "rotation": 0, "visible": true, "properties": []},
-        {"id": 7, "name": "pond", "x": 256, "y": 128, "width": 128, "height": 48, "rotation": 0, "visible": true, "properties": []}
+        {"id": 4, "name": "university", "x": 126, "y": 113, "width": 48, "height": 5, "rotation": 0, "visible": true, "properties": []},
+        {"id": 6, "name": "lamp", "x": 176, "y": 190, "width": 8, "height": 3, "rotation": 0, "visible": true, "properties": []},
+        {"id": 7, "name": "pond", "x": 272, "y": 128, "width": 112, "height": 36, "rotation": 0, "visible": true, "properties": []}
       ]
     },
     {
@@ -90,7 +91,7 @@
       "opacity": 1,
       "visible": false,
       "objects": [
-        {"id": 8, "name": "outside", "x": 378, "y": 180, "width": 6, "height": 60, "rotation": 0, "visible": true, "properties": [{"name": "facing", "type": "string", "value": "right"}]}
+        {"id": 8, "name": "outside", "x": 378, "y": 168, "width": 6, "height": 72, "rotation": 0, "visible": true, "properties": [{"name": "facing", "type": "string", "value": "right"}]}
       ]
     }
   ]

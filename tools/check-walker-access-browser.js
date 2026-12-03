@@ -40,7 +40,7 @@ console.log(JSON.stringify(await page.eval(async () => {
       for (let i = 0; i < 10; i++) { scene.update(i * 20, 20); walker.preUpdate(i * 20, 20); }
       w.dispatchEvent(new w.KeyboardEvent('keyup', {key:'ArrowLeft', bubbles:true}));
       check(Math.abs(movingStart - walker.x - (running ? 20.4 : 12)) < 0.001, 'reduced motion keeps both speeds');
-      check(!walker.anims.isPlaying && Number(walker.frame.name) === 17, 'reduced motion uses left idle');
+      check(!walker.anims.isPlaying && Number(walker.frame.name) === 4, 'reduced motion uses approved left idle');
       results.push({running, moved: start - walker.x, frame: walker.frame.name, animated: walker.anims.isPlaying});
     }
     check(![...performance.getEntriesByType('resource'), ...w.performance.getEntriesByType('resource')].some(r=>/^https?:/.test(r.name)), 'offline Portuguese');
