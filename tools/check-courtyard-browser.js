@@ -44,6 +44,15 @@ console.log(JSON.stringify(await page.eval(async () => {
     key('keyup', facing === 'up' ? 'ArrowUp' : 'ArrowDown'); advance(0); render();
     check(Math.abs(walker.y - row) < 1e-7, `reachable inspection row ${row}`);
   };
+  const inspectRun = (row, facing) => {
+    inspect(row);
+    const directions = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+    const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' };
+    move(directions[opposite[facing]], 1);
+    key('keydown', directions[facing], true); advance(1000 / 102);
+    key('keyup', directions[facing]); render();
+    check(Math.abs(walker.y - row) < 1e-7, `running inspection row ${row}`);
+  };
   const results = [];
   try {
     check(walker.texture.key.startsWith('walker-approved'), 'current approved walker loaded');
@@ -60,6 +69,23 @@ console.log(JSON.stringify(await page.eval(async () => {
       check(!walker.anims.isPlaying && Number(walker.frame.name) % 4 === 0, `${direction} idle`);
     }
     results.push('four approved walking cycles, idle and 60-pixel/second speed');
+    for (const direction of ['Left', 'Right', 'Up', 'Down']) {
+      await reset();
+      const start = { x: walker.x, y: walker.y };
+      key('keydown', `Arrow${direction}`, true);
+      const seen = new Set();
+      for (let i = 0; i < 10; i++) { advance(); seen.add(walker.frame.name); }
+      check(Math.abs(Math.hypot(walker.x - start.x, walker.y - start.y) - 20.4) < 1e-7, `${direction} running speed`);
+      check(walker.anims.currentAnim.key === `approved-run-${direction.toLowerCase()}`, `${direction} approved running animation`);
+      check(walker.anims.currentAnim.frameRate === 16 && seen.size > 1, `${direction} running playback`);
+      const frames = walker.anims.currentAnim.frames.map(frame => Number(frame.textureFrame) % 8);
+      check(JSON.stringify(frames) === '[0,1,2,3,4,5,6,7]', `${direction} running sequence`);
+      key('keyup', 'Shift'); advance();
+      check(walker.anims.currentAnim.key === `approved-walk-${direction.toLowerCase()}`, `${direction} run-to-walk transition`);
+      key('keyup', `Arrow${direction}`); advance(0);
+      check(!walker.anims.isPlaying && walker.texture.key.startsWith('walker-approved-') && !walker.texture.key.includes('run'), `${direction} returns to approved idle`);
+    }
+    results.push('four approved running cycles, 16-frame/second playback, 102-pixel/second speed and gait transitions');
     await reset();
     for (const row of [139, 188, 198, 232]) {
       inspect(row);
@@ -69,6 +95,14 @@ console.log(JSON.stringify(await page.eval(async () => {
       check((scene.children.getIndex(walker) < scene.children.getIndex(lamp)) === (row < 193), `lamp order at ${row}`);
     }
     results.push('four depth positions and both lamp overlap orders');
+    for (const row of [139, 188, 198, 232]) {
+      inspectRun(row, row < 193 ? 'up' : 'down');
+      check(walker.texture.key.startsWith('walker-approved-run-'), `running texture at ${row}`);
+      check(walker.displayWidth === Math.round(64 * 1.1 * (row - 46) / 186), `running depth size at ${row}`);
+      scene.children.depthSort();
+      check((scene.children.getIndex(walker) < scene.children.getIndex(scene.children.getByName('lamp'))) === (row < 193), `running lamp order at ${row}`);
+    }
+    results.push('running uses the walking depth rule and lamp order');
     toX(158); toY(192); move('ArrowRight', 100);
     check(Math.abs(walker.x - 171) < 1e-7, 'lamp base blocks feet');
     toX(158); toY(122);
@@ -95,7 +129,7 @@ console.log(JSON.stringify(await page.eval(async () => {
     const stopped = walker.x; advance(); check(walker.x === stopped, 'blur releases movement');
     results.push('direction control activation and blur');
     await reset();
-    w.courtyardInspection = { walker, scene, inspect, advance, render, reset, move, key, callback };
+    w.courtyardInspection = { walker, scene, inspect, inspectRun, advance, render, reset, move, key, callback };
     return { passed: true, checks: results, texture: walker.texture.key, viewport: [w.innerWidth, w.innerHeight] };
   } finally {
     game.loop.start(callback);

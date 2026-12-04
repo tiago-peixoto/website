@@ -45,8 +45,8 @@ console.log(JSON.stringify(await page.eval(async () => {
         advance();
         const distance = Math.hypot(walker.x - start.x, walker.y - start.y);
         check(Math.abs(distance - (running ? 20.4 : 12)) < 0.001, `${direction} speed: ${distance}`);
-        check(walker.anims.currentAnim.key === `${running ? 'run' : 'approved-walk'}-${direction.toLowerCase()}`, 'gait and facing animation');
-        check(walker.anims.currentAnim.frames.length === (running ? 8 : 4), 'approved walking sequence and retained running cycle');
+        check(walker.anims.currentAnim.key === `approved-${running ? 'run' : 'walk'}-${direction.toLowerCase()}`, 'gait and facing animation');
+        check(walker.anims.currentAnim.frames.length === (running ? 8 : 4), 'approved walking and running cycles');
         key('keyup', `Arrow${direction}`);
         advance(1);
         check(!walker.anims.isPlaying, 'release stops animation');

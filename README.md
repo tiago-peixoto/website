@@ -72,7 +72,7 @@ The courtyard lamp sorts with the walker by its ground-contact row, 193.
 These are invented settings inspired by UFSC, not reconstructions of its buildings or laboratories.
 `courtyard.tmj` supplies the terrain, objects, ground-contact depths, starting position, and scene-specific depth rule.
 `python3 tools/export-courtyard.py` rebuilds it from the frozen study inputs in `tools/courtyard-art/`.
-The courtyard uses the approved detailed 64 by 64 walker for walking and idle poses.
+The courtyard uses the approved detailed 64 by 64 walker for walking, running and idle poses.
 Its cell grows from 35 pixels at ground row 139 to 70 pixels at row 232.
 The other scenes retain their existing walker art at a fixed scale.
 The pond uses the approved static background, while its fish and splash interaction remains animated.

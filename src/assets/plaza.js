@@ -58,14 +58,16 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
       const approved = walker.texture.key.startsWith("walker-approved");
       if (approved) {
         const size = Math.round(64 * scale);
+        const sourceKey = walker.texture.key.startsWith("walker-approved-run") ? "walker-approved-run" : "walker-approved";
+        const columns = sourceKey === "walker-approved-run" ? 8 : 4;
         // Resize in scene pixels first so camera enlargement repeats the approved native pixels.
-        const key = `walker-approved-${size}`;
+        const key = `${sourceKey}-${size}`;
         if (!scene.textures.exists(key)) {
-          const texture = scene.textures.createCanvas(key, size * 4, size * 4);
+          const texture = scene.textures.createCanvas(key, size * columns, size * 4);
           texture.context.imageSmoothingEnabled = false;
-          const source = scene.textures.get("walker-approved").getSourceImage();
-          for (let frame = 0; frame < 16; frame++) {
-            const x = frame % 4, y = Math.floor(frame / 4);
+          const source = scene.textures.get(sourceKey).getSourceImage();
+          for (let frame = 0; frame < columns * 4; frame++) {
+            const x = frame % columns, y = Math.floor(frame / columns);
             texture.context.drawImage(source, x * 64, y * 64, 64, 64, x * size, y * size, size, size);
             texture.add(frame, 0, x * size, y * size, size, size);
           }
@@ -75,7 +77,7 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
           (position.x - Math.round(position.x - size / 2)) / size,
           (position.y - Math.round(position.y) + Math.round(61 * size / 64)) / size,
         );
-      } else walker.setScale(areaId === "plaza" ? 1 : scale).setOrigin(0.5, 44 / 48);
+      } else walker.setScale(scale).setOrigin(0.5, 44 / 48);
       shadow.setPosition(position.x - 8, position.y - 3);
       shadow.setVisible(areaId !== "plaza");
       courtyardShadow.setVisible(areaId === "plaza");
@@ -228,6 +230,7 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
       for (const image of images) this.load.image(image, asset(`plaza-art/${image}`));
       this.load.spritesheet("walker", asset("plaza-art/walker-grounded.png"), { frameWidth: layout.cell[0], frameHeight: layout.cell[1] });
       this.load.spritesheet("walker-approved", asset("plaza-art/walker-approved.png"), { frameWidth: 64, frameHeight: 64 });
+      this.load.spritesheet("walker-approved-run", asset("plaza-art/walker-approved-run.png"), { frameWidth: 64, frameHeight: 64 });
     }
 
     function create() {
@@ -262,6 +265,10 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
         layout.directions.forEach((direction, row) => this.anims.create({
           key: `approved-walk-${direction}`, repeat: -1, frameRate: 1000 / 180,
           frames: [1, 2, 3, 2].map((frame) => ({ key: "walker-approved", frame: row * 4 + frame })),
+        }));
+        layout.directions.forEach((direction, row) => this.anims.create({
+          key: `approved-run-${direction}`, repeat: -1, frameRate: 16,
+          frames: this.anims.generateFrameNumbers("walker-approved-run", { start: row * 8, end: row * 8 + 7 }),
         }));
         shadow = this.add.image(0, 0, "walker-shadow.png").setOrigin(0).setDepth(-200);
         courtyardShadow = this.add.image(0, 0, "walker-shadow.png").setOrigin(0).setDepth(-200);
@@ -399,7 +406,7 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
       const direction = !dialog.open && !experiments.current && !document.hidden && this.moveDirection();
       const gait = running() ? "run" : "walk";
       if (direction && step(direction, Math.min(delta, 50) * layout.cycles[gait].speed / 1000) && !motion.matches) {
-        walker.play(`${areaId === "plaza" && gait === "walk" ? "approved-" : ""}${gait}-${position.facing}`, true);
+        walker.play(`${areaId === "plaza" ? "approved-" : ""}${gait}-${position.facing}`, true);
       }
       else {
         walker.anims.stop();

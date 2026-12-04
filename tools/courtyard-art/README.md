@@ -26,6 +26,11 @@ Drawing positions and foot anchors are rounded explicitly instead.
 Its four rows face down, left, right and up.
 Each row contains idle, stride A, passing, and stride B drawings.
 The walking sequence is stride A, passing, stride B, passing, with 180 milliseconds per frame.
+`src/assets/plaza-art/walker-approved-run.png` preserves the approved round-three `website-run-frames/board/run-sheet.png` bytes.
+Its four rows use the same direction order, with eight running frames per row played in numerical order at 16 frames per second.
+Running retains the 102-pixel-per-second movement speed and shares walking's depth rule and ground anchor.
+The source already lifts airborne poses above row 61, so the game must not realign individual frames to their visible feet.
+The study and university courtyard retain their existing walker art.
 `tools/check-courtyard.py` pins the approved sheet checksum and checks the exported art.
 `tools/check-courtyard-browser.js` checks movement, depth, lamp order, interactions, and unchanged study behavior in the built game.
 

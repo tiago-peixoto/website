@@ -16,6 +16,15 @@ for row in range(4):
         frame = walker.crop((column * 64, row * 64, (column + 1) * 64, (row + 1) * 64))
         assert frame.getbbox()[3] == 61
         assert set(frame.getchannel('A').tobytes()) <= {0, 255}
+run_sheet = ART / 'walker-approved-run.png'
+assert hashlib.sha256(run_sheet.read_bytes()).hexdigest() == '9d0981fc96a2d5a3166515bfb89caa0c40578b07e0e8fc00053d500d2cb8a460'
+running = Image.open(run_sheet)
+assert running.size == (512, 256)
+for row in range(4):
+    for column in range(8):
+        frame = running.crop((column * 64, row * 64, (column + 1) * 64, (row + 1) * 64))
+        assert frame.getbbox()[3] <= 61
+        assert set(frame.getchannel('A').tobytes()) <= {0, 255}
 assert (ART / 'courtyard-ground.png').read_bytes() == (SOURCE / 'ground.png').read_bytes()
 assert hashlib.sha256((SOURCE / 'ground.png').read_bytes()).hexdigest() == 'e641446b364d353406ecb7f5a1ef548521a6f50a61f3bfa58c2b61cee003bdd4'
 art = json.loads((ART / 'courtyard.tmj').read_text())
@@ -30,4 +39,4 @@ for name, size in [('door', (48, 47)), ('bench', (23, 13)), ('plate', (15, 21)),
     source_colors = {color for _, color in source.getcolors(source.width * source.height)}
     assert colors <= source_colors, name
     assert set(image.getchannel('A').tobytes()) <= {0, 255}, name
-print('ok: approved walker bytes, sixteen foot anchors, unchanged R1 plate, native-sized props without interpolated colors')
+print('ok: approved walking and running bytes, ground anchors and airborne poses, unchanged R1 plate, native-sized props without interpolated colors')
