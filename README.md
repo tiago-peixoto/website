@@ -7,7 +7,7 @@ It is a static site built with [Eleventy](https://www.11ty.dev).
 
 - `python3 -m pip install -r tools/requirements-art.txt` installs Pillow for the sprite checks and art exporters.
 - `npm start` serves the site at http://localhost:8080 and reloads on save.
-- `npm test` builds the site and checks internal links, battle rules, all three maps, interaction reachability, viewport coverage, both languages, and every walker frame.
+- `npm test` builds the site and checks internal links, battle rules, all three maps, interaction reachability, viewport coverage, both languages, every walker frame, and the exported courtyard art.
 
 ## Plaza preview
 
@@ -57,7 +57,7 @@ The nonmodal speech dialog leaves the action button available and returns focus 
 Screen readers receive each complete line separately from the decorative typing animation.
 Reduced motion reveals each line immediately, including when the preference changes during typing.
 Once play starts, the directory can visit any of the three areas without walking.
-Reduced motion pauses the water and walking animation, including when the preference changes during play.
+Reduced motion pauses the walking animation, including when the preference changes during play.
 The pond then shows a brief stationary ripple instead of a moving fish.
 Light switches report their state inside the conversation.
 Pickups announce their inventory update after the final line.
@@ -66,11 +66,16 @@ The final play layout is set before loading the scene, and a size observer keeps
 The camera uses the smallest whole-number zoom that covers both dimensions of that area, and follows the walker within the map bounds.
 This keeps the approved native 384 by 256 artwork sharp without empty bands or fractional scaling.
 Narrow windows show less of the map at once, and the camera follows movement to reveal the rest.
-The courtyard tree becomes partly transparent when it covers the walker.
+The courtyard lamp sorts with the walker by its ground-contact row, 193.
 
-`src/assets/plaza-art/` contains the approved round-two courtyard and the approved university compositions.
+`src/assets/plaza-art/` contains the approved round-six courtyard and the approved university compositions.
 These are invented settings inspired by UFSC, not reconstructions of its buildings or laboratories.
-`courtyard.tmj` supplies the terrain, objects, ground-contact depths, starting position, and water frames.
+`courtyard.tmj` supplies the terrain, objects, ground-contact depths, starting position, and scene-specific depth rule.
+`python3 tools/export-courtyard.py` rebuilds it from the frozen study inputs in `tools/courtyard-art/`.
+The courtyard uses the approved detailed 64 by 64 walker for walking, running and idle poses.
+Its cell grows from 35 pixels at ground row 139 to 70 pixels at row 232.
+The other scenes retain their existing walker art at a fixed scale.
+The pond uses the approved static background, while its fish and splash interaction remains animated.
 The walker starts there facing down.
 The art export has no gameplay data.
 The separate, hand-authored `src/assets/plaza-navigation.tmj` supplies blocked tiles, object footprints, lamp and pond interactions, and the right-edge transition.
@@ -78,7 +83,7 @@ Its `return` spawn places the walker inside that edge, facing left.
 The original plaza building opens the published university information, and no longer transports the walker.
 It uses the same 24 by 16 grid and 16-pixel tiles.
 Keep both maps aligned when moving scenery.
-The collision footprint covers the walker's feet, not the head or tree canopy.
+The collision footprint covers the walker's feet, not the head.
 
 `outside.tmj` and `interior.tmj` contain the new art, collision footprints, interaction rectangles, edge exits and spawn points.
 Their interaction rectangles describe the target surfaces, not the place where the walker must stand.
@@ -145,7 +150,6 @@ The other references document the existing courtyard implementation.
 The online Phaser API labels itself 4.1.0.
 The installed 4.2.1 loader documentation in `node_modules/phaser/src/loader/filetypes/TilemapJSONFile.js` confirms the object-input loading path used here.
 Its camera documentation confirms that `startFollow(..., true)` rounds rendering positions and that integer zoom enables pixel rounding.
-Its alpha documentation confirms that `setAlpha` applies a single opacity value across the whole tree image.
 The installed ScaleManager documentation confirms that `getParentBounds()` updates parent dimensions and returns whether they changed.
 Its `refresh()` method applies those dimensions in RESIZE mode and emits the resize event.
 The attempted `/phaser/concepts/tilemaps` URL failed with HTTP 403 and 404, so the API page above replaces it.

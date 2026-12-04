@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { DIRECTIONS, navigation, cameraZoom } from "./src/assets/plaza-map.js";
+import { DIRECTIONS, navigation, cameraZoom, depthRule, depthScale } from "./src/assets/plaza-map.js";
 import { createState, changeState } from "./src/assets/plaza-state.js";
 import { BOARD_INPUTS, startChallenge, chooseChallenge, moveChallenge } from "./src/assets/plaza-challenges.js";
 
@@ -12,6 +12,15 @@ const study = json("src/assets/plaza-art/interior.tmj");
 const layout = json("tools/walker-art/model-layout.json");
 const motion = json("src/assets/plaza-art/walker-motion.json");
 const areas = { plaza: [courtyard, plazaMap], outside: [outside, outside], study: [study, study] };
+assert.equal(depthScale(139, depthRule(courtyard)), 0.55);
+assert.equal(depthScale(232, depthRule(courtyard)), 1.1);
+assert.equal(depthScale(255, depthRule(courtyard)), 1.1, "the walker never draws larger than the approved 110%");
+assert.equal(depthScale(122, depthRule(courtyard)), 1.1 * (122 - 46) / 186, "rows above 139 keep following the rule");
+for (const map of [outside, study]) {
+  assert.equal(depthScale(139, depthRule(map)), 1);
+  assert.equal(depthScale(232, depthRule(map)), 1);
+}
+assert.equal(depthScale(100, { horizon: 0, referenceRow: 200, referenceScale: 2 }), 1, "each scene can use its own rule");
 const expectedActions = {
   plaza: ["university", "lamp", "pond"], outside: ["study", "university"],
   study: ["paper", "notebook", "sensor", "robot", "computer", "board", "light", "studyLamp", "welding", "tools", "parts"],
@@ -105,8 +114,8 @@ for (const [name, [art, map]] of Object.entries(areas)) {
   }
 }
 const rules = navigation(plazaMap);
-assert.equal(rules.move({ x: 250, y: 210 }, "right", 200).x, 256, "cannot tunnel through the lamp base");
-assert.equal(rules.move({ x: 160, y: 140 }, "up", 200).y, 132, "cannot cross a blocked tile");
+assert.equal(rules.move({ x: 160, y: 192 }, "right", 200).x, 171, "cannot tunnel through the lamp base");
+assert.equal(rules.move({ x: 160, y: 140 }, "up", 200).y, 122, "cannot cross the smaller door threshold");
 assert.equal(rules.nearby({ x: 160, y: 140, facing: "up" }).name, "university");
 assert.equal(rules.nearby({ x: 160, y: 140, facing: "down" }), undefined);
 for (const [map, x, facing, target] of [[plazaMap, 378, "right", "outside"], [outside, 5, "left", "plaza"]]) {
@@ -129,7 +138,7 @@ for (const [map, start, direction, target] of [
   assert.equal(route.exit({ ...start, facing: direction }), undefined, "exits trigger only at the edge");
 }
 assert.equal(navigation(outside).exit(navigation(outside).move({ x: 70, y: 180 }, "left", 100)), undefined, "a garden is not an exit");
-assert.equal(rules.nearby({ x: 264, y: 224, facing: "up" }).name, "lamp");
+assert.equal(rules.nearby({ x: 180, y: 208, facing: "up" }).name, "lamp");
 assert.equal(rules.nearby({ x: 320, y: 184, facing: "up" }).name, "pond");
 const state = createState();
 assert.equal(state.lampOn, false);
@@ -147,10 +156,12 @@ changeState(state, "notebook");
 changeState(state, "notebook");
 changeState(state, "sensor");
 assert.deepEqual([...state.inventory], ["notebook", "sensor"], "pickups stay unique across interactions");
-const waterSet = courtyard.tilesets.find((set) => set.tiles);
-const water = waterSet.tiles.find((tile) => tile.animation).animation;
-assert.equal(water.length, 4);
-assert(water.every((frame) => frame.duration === 180 && waterSet.tiles.some((tile) => tile.id === frame.tileid)));
+const props = courtyard.layers.find((layer) => layer.name === "sorted").objects;
+assert.deepEqual(props.filter((o) => o.gid).map((o) => [o.name, o.width, o.height]), [
+  ["door", 48, 47], ["bench", 23, 13], ["plate", 15, 21], ["lamp", 17, 80],
+]);
+assert.equal(props.find((o) => o.name === "lamp").properties.find((p) => p.name === "feetY").value, 193);
+assert.equal(props.find((o) => o.name === "lamp").properties.find((p) => p.name === "feetX").value, 180);
 assert.deepEqual(layout.cell, [32, 48]);
 assert.deepEqual(motion.cell, layout.cell);
 assert.deepEqual(motion.directions, layout.directions);
@@ -176,9 +187,9 @@ for (const cycle of Object.values(motion.cycles)) {
     }
     assert.equal(route.exit(position)?.name, target, "both speeds reach every edge exit");
   }
-  let position = { x: 250, y: 210 };
+  let position = { x: 160, y: 192 };
   for (let frame = 0; frame < 20; frame++) position = rules.move(position, "right", cycle.speed * 0.05);
-  assert(position.x <= 256 && position.x > 255, "both speeds stop at the lamp base");
+  assert(position.x <= 171 && position.x > 170, "both speeds stop at the lamp base");
 }
 const studyItems = study.layers.find((layer) => layer.name === "items").objects;
 assert.deepEqual(studyItems.map((o) => o.name).sort(), ["notebook", "sensor"]);
