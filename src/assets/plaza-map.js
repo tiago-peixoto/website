@@ -23,7 +23,7 @@ export function navigation(map) {
   const height = map.height * map.tileheight;
 
   function walkable(x, y) {
-    // Only the feet collide, so the walker can pass behind the tree and lamp.
+    // Only the feet collide, so the walker can pass behind the lamp.
     const left = x - 5, right = x + 5, top = y - 4, bottom = y;
     if (left < 0 || top < 0 || right >= width || bottom >= height) return false;
     for (const px of [left, right]) {
