@@ -274,7 +274,7 @@ export async function startPlaza({ asset, dialog, interact, state, positionDialo
         courtyardShadow = this.add.image(0, 0, "walker-shadow.png").setOrigin(0).setDepth(-200);
         walker = this.add.sprite(0, 0, "walker", 0).setOrigin(0.5, 44 / 48).setName("walker");
         const lamp = areas.plaza.objects.get("lamp");
-        const lampX = lamp.x + lamp.displayWidth / 2;
+        const lampX = courtyard.layers.flatMap((layer) => layer.objects || []).find((object) => object.name === "lamp").properties.find((property) => property.name === "feetX").value;
         lampGlow = this.add.image(lampX, lamp.y + 13, "lamp-glow.png").setDepth(500).setAlpha(0.8).setName("lamp-glow");
         lampPool = this.add.image(lampX, lamp.depth, "lamp-pool.png").setDepth(-250).setAlpha(0.45);
         fish = this.add.image(318, 145, "fish.png").setDepth(500).setName("fish");

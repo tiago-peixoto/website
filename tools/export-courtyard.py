@@ -45,7 +45,7 @@ for index, obj in enumerate(scene['objects']):
     objects.append(dict(id=index + 1, name=obj['name'], gid=385 + index,
                         x=rounded(obj['x'] - width / 2), y=obj['feet'] - height,
                         width=width, height=height, rotation=0, visible=True,
-                        properties=[prop('feetY', obj['feet'])]))
+                        properties=[prop('feetX', obj['x']), prop('feetY', obj['feet'])]))
 
 lamp = next(obj for obj in scene['objects'] if obj['name'] == 'lamp')
 shadow = Image.new('RGBA', (384, 256))

@@ -14,6 +14,8 @@ const motion = json("src/assets/plaza-art/walker-motion.json");
 const areas = { plaza: [courtyard, plazaMap], outside: [outside, outside], study: [study, study] };
 assert.equal(depthScale(139, depthRule(courtyard)), 0.55);
 assert.equal(depthScale(232, depthRule(courtyard)), 1.1);
+assert.equal(depthScale(255, depthRule(courtyard)), 1.1, "the walker never draws larger than the approved 110%");
+assert.equal(depthScale(122, depthRule(courtyard)), 1.1 * (122 - 46) / 186, "rows above 139 keep following the rule");
 for (const map of [outside, study]) {
   assert.equal(depthScale(139, depthRule(map)), 1);
   assert.equal(depthScale(232, depthRule(map)), 1);
@@ -159,6 +161,7 @@ assert.deepEqual(props.filter((o) => o.gid).map((o) => [o.name, o.width, o.heigh
   ["door", 48, 47], ["bench", 23, 13], ["plate", 15, 21], ["lamp", 17, 80],
 ]);
 assert.equal(props.find((o) => o.name === "lamp").properties.find((p) => p.name === "feetY").value, 193);
+assert.equal(props.find((o) => o.name === "lamp").properties.find((p) => p.name === "feetX").value, 180);
 assert.deepEqual(layout.cell, [32, 48]);
 assert.deepEqual(motion.cell, layout.cell);
 assert.deepEqual(motion.directions, layout.directions);

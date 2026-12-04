@@ -7,7 +7,7 @@ export function depthRule(map) {
 }
 
 export function depthScale(row, rule) {
-  return rule ? rule.referenceScale * (row - rule.horizon) / (rule.referenceRow - rule.horizon) : 1;
+  return rule ? rule.referenceScale * (Math.min(row, rule.referenceRow) - rule.horizon) / (rule.referenceRow - rule.horizon) : 1;
 }
 
 export function cameraZoom(width, height, mapWidth, mapHeight) {

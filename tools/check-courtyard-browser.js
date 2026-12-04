@@ -94,7 +94,11 @@ console.log(JSON.stringify(await page.eval(async () => {
       const lamp = scene.children.getByName('lamp');
       check((scene.children.getIndex(walker) < scene.children.getIndex(lamp)) === (row < 193), `lamp order at ${row}`);
     }
-    results.push('four depth positions and both lamp overlap orders');
+    inspect(250);
+    check(walker.displayWidth === 70, 'depth size stays at 110% below row 232');
+    const glow = scene.children.getByName('lamp-glow').getBounds();
+    check(glow.x === 164 && glow.right === 196, 'lamp glow sits on whole pixels around x 180');
+    results.push('four depth positions, the near-end size cap, both lamp overlap orders and the lamp glow position');
     for (const row of [139, 188, 198, 232]) {
       inspectRun(row, row < 193 ? 'up' : 'down');
       check(walker.texture.key.startsWith('walker-approved-run-'), `running texture at ${row}`);

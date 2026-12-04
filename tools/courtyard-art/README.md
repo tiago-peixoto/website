@@ -14,6 +14,7 @@ The map's `generatedBy` property identifies the exporter.
 Do not edit its generated files directly.
 
 The scene rule is `scale(y) = 1.1 * (y - 46) / 186`, where `y` is the ground-contact row.
+Below row 232 the scale stays at 1.1, so the walker never draws larger than the approved study showed it.
 The map stores its three parameters as `depthHorizon`, `depthReferenceRow`, and `depthReferenceScale`.
 Scenes without those properties keep a fixed scale.
 The walker has source cells of 64 by 64 pixels and a foot anchor at row 61.

@@ -476,6 +476,11 @@
           "visible": true,
           "properties": [
             {
+              "name": "feetX",
+              "type": "float",
+              "value": 150
+            },
+            {
               "name": "feetY",
               "type": "float",
               "value": 117
@@ -493,6 +498,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
+            {
+              "name": "feetX",
+              "type": "float",
+              "value": 323
+            },
             {
               "name": "feetY",
               "type": "float",
@@ -512,6 +522,11 @@
           "visible": true,
           "properties": [
             {
+              "name": "feetX",
+              "type": "float",
+              "value": 69
+            },
+            {
               "name": "feetY",
               "type": "float",
               "value": 141
@@ -529,6 +544,11 @@
           "rotation": 0,
           "visible": true,
           "properties": [
+            {
+              "name": "feetX",
+              "type": "float",
+              "value": 180
+            },
             {
               "name": "feetY",
               "type": "float",
