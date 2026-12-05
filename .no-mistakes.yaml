@@ -1,0 +1,13 @@
+commands:
+  prepare: "npm ci --prefer-offline"
+  test: "npm test"
+
+test:
+  instructions: |
+    npm test builds into _site inside the run worktree and touches nothing else on the host.
+    The host already has Pillow 12.3. Do not run pip install, because it writes into the host's Python outside the worktree. If Pillow is missing, report it instead.
+    To view the site, run npx eleventy --serve --port=PORT, where PORT is a free port above 8080. Do not use npm start or the default port 8080, because other worktrees on this host may hold it.
+    Stop every server you started before the step ends.
+    For browser checks, use chrome-devtools-axi with a session named for this run, and close that session when done. Do not open, drive or close any other browser session.
+    Write screenshots and notes only inside the run worktree or a temporary directory.
+    Do not push, deploy, or start GitHub workflows. The Deploy workflow publishes the live site from main.
