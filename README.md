@@ -34,6 +34,7 @@ Face an object and press Enter or Space, or use the interaction button beside th
 Switch the plaza lamp on and off, or watch a fish leap from the pond and splash back into the water.
 Read the paper, switch the room lights, collect the notebook and sensor, and inspect the robot, computer and math board.
 Each object opens a first-person conversation next to the walker.
+The balloon stays inside the scene, clear of the header and the controls, and scrolls its text when the scene is shorter than the conversation.
 Enter, Space, a tap on the text, or the action button reveals the current line, then advances to the next one.
 The study doorway opens a conversation before entering the room.
 The final action closes the balloon and automatically collects a pickup.
