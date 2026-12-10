@@ -9,10 +9,14 @@ export function createDialogue(dialog, finish) {
   function position(point = anchor) {
     anchor = point;
     if (!point || !dialog.open || !dialog.classList.contains("balloon")) return;
+    // The balloon stays inside the scene: clamped to the window it covered the action button that its hint names.
+    const stage = document.querySelector(".stage").getBoundingClientRect();
+    dialog.style.maxHeight = `${stage.height - 24}px`;
     const { width, height } = dialog.getBoundingClientRect();
     const left = Math.max(12, Math.min(innerWidth - width - 12, point.x - width / 2));
-    const above = point.top - height - 16 >= point.minY;
-    const top = Math.max(12, Math.min(innerHeight - height - 12, above ? point.top - height - 16 : point.bottom + 16));
+    // Where neither side has room, the roomier side hides less of the walker.
+    const above = point.top - height - 16 >= point.minY || (point.bottom + 16 + height > stage.bottom - 12 && point.top - stage.top > stage.bottom - point.bottom);
+    const top = Math.max(stage.top + 12, Math.min(stage.bottom - height - 12, above ? point.top - height - 16 : point.bottom + 16));
     const tail = Math.max(20, Math.min(width - 24, point.x - left));
     const key = [left, top, tail, above].join();
     if (key === placement) return;

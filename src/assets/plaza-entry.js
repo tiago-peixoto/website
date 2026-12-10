@@ -1,6 +1,8 @@
 import { createState, changeState } from "./plaza-state.js";
 import { createExperiments } from "./plaza-experiments.js";
 import { createDialogue } from "./plaza-dialogue.js";
+// Loaded with the page, not on entry: Chrome 154 keeps a failed dynamic import failed until reload, so the second attempt could never work.
+import { startPlaza } from "./plaza.js";
 
 const dialog = document.querySelector("dialog");
 const enter = document.querySelector("#enter");
@@ -67,7 +69,7 @@ if (typeof dialog.show === "function") {
     enter.disabled = true;
     loading.textContent = loading.dataset.loading;
     try {
-      const [{ startPlaza }] = await Promise.all([import("./plaza.js"), loadPhaser()]);
+      await loadPhaser();
       document.querySelector("#fallback").hidden = true;
       document.body.classList.add("playing");
       game = await startPlaza({
@@ -102,6 +104,8 @@ if (typeof dialog.show === "function") {
       document.querySelector("#fallback").hidden = false;
       document.body.classList.remove("playing");
       enter.disabled = false;
+      // Disabling the focused button dropped focus to the page; a keyboard user needs it back for the second attempt.
+      if (document.activeElement === document.body) enter.focus();
     }
   });
 }

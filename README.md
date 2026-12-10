@@ -8,6 +8,7 @@ It is a static site built with [Eleventy](https://www.11ty.dev).
 - `python3 -m pip install -r tools/requirements-art.txt` installs Pillow for the sprite checks and art exporters.
 - `npm start` serves the site at http://localhost:8080 and reloads on save.
 - `npm test` builds the site and checks internal links, battle rules, all three maps, interaction reachability, viewport coverage, both languages, every walker frame, and the exported courtyard art.
+- `npm run check:access` builds the site and runs the access checks below in a real Chrome, through `chrome-devtools-axi`.
 
 ## Plaza preview
 
@@ -16,7 +17,10 @@ The portfolio and game share the confirmed degree wording in `src/_data/universi
 The intro and directory work before the game loads.
 Only “Enter the plaza” loads Phaser, the Tiled maps, and the artwork.
 Without JavaScript, the directory and regular portfolio links remain available.
-If loading fails, the entry button offers another attempt.
+If loading fails, the entry button offers another attempt and keeps keyboard focus.
+The scene code in `plaza.js` and `plaza-map.js`, about 27 kB before compression, loads with the page and not on entry.
+Chrome 154 does not fetch a failed `import()` again before a reload, so loading on entry left the second attempt unable to work.
+If a script file fails, the page stays in its form without JavaScript.
 
 Use arrows or WASD to walk, or hold a direction button on a touch screen.
 Hold Shift to run, or toggle Run before holding a direction.
@@ -31,6 +35,7 @@ Face an object and press Enter or Space, or use the interaction button beside th
 Switch the plaza lamp on and off, or watch a fish leap from the pond and splash back into the water.
 Read the paper, switch the room lights, collect the notebook and sensor, and inspect the robot, computer and math board.
 Each object opens a first-person conversation next to the walker.
+The balloon stays inside the scene, clear of the header and the controls, and scrolls its text when the scene is shorter than the conversation.
 Enter, Space, a tap on the text, or the action button reveals the current line, then advances to the next one.
 The study doorway opens a conversation before entering the room.
 The final action closes the balloon and automatically collects a pickup.
@@ -182,10 +187,28 @@ The post appears in the journal and on the home page with no other edit.
 - `src/assets/plaza-experiments.js` controls the two mini-game panels, their keys and their buttons.
 - `src/assets/plaza-challenges.js` holds the two finite challenge rules.
 - `check-plaza.js` checks the maps, every walkable position, every reachable interaction side, occlusion, automatic exits, toggles, challenge endings, transcripts, integer viewport coverage and shared university wording.
+- `tools/check-access.mjs` and `tools/check-access-browser.js` hold the browser access checks.
 - `src/assets/sprites/` holds the burgundy character sheet and green beetle as lossless WebP images.
 - `eleventy.config.js` selects each sprite's region and accessible description.
 - `src/assets/game.js` holds the rules of the battle.
 - `src/_data/site.json` holds the site name and the canonical domain.
+
+### Access checks
+
+`npm run check:access` serves `_site` on a free local port and drives it through `chrome-devtools-axi` sessions that it opens and closes itself.
+`tools/check-access-browser.js` holds the scenarios, and each one runs in both languages.
+A full run takes about 15 minutes.
+- Regular pages: no sideways scroll, every control named, inside the viewport and uncovered, the language switch, and the game's links to home page sections.
+- Keyboard only, with real key presses: Tab order and focus outline on every page, all 16 directory interactions, both challenges, entry, walking, running, travel and an interaction inside the scene.
+- Fit: conversations, both challenges, the menu and the controls at 1280 by 720, 1920 by 1080, 390 by 844 with touch, and 640 by 360 at double density.
+  That last size is what a 1280 by 720 window shows at 200% zoom, and the Tab order runs there too.
+- Reduced motion, from the browser preference: no CSS animation, instant speech, a still walker and a still pond ripple.
+- JavaScript disabled: the home page, the journal, and the game's fallback, links and transcripts.
+- Failed loading: a missing script leaves the page without JavaScript, and a missing engine, map, data file or image shows the error, keeps focus and succeeds on the second attempt.
+- Accessibility tree: landmarks, exactly one level 1 heading, heading order, and a name on every link, button, image and region, followed by the Lighthouse accessibility audits.
+
+The tree and Lighthouse checks are not a screen reader run, and the phone viewport is not a phone.
+Test a desktop screen reader, a mobile screen reader, Android Chrome and iPhone Safari by hand before the game replaces the root pages.
 
 ### Interaction verification and offline review
 

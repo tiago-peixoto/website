@@ -22,7 +22,7 @@ main { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .playing .menu { top: .75rem; right: .75rem; width: min(23rem, calc(100% - 1.5rem)); }
 .playing .menu:not([open]) { width: auto; }
 summary { padding: .85rem 0; cursor: pointer; }
-h1 { display: inline; font-size: 1.35rem; line-height: 1.2; }
+summary span { font: 700 1.35rem/1.2 ui-monospace, monospace; }
 .menu p { margin: 0 0 .75rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 nav { padding-bottom: 1rem; }
@@ -87,7 +87,7 @@ dialog[data-tail="top"]::after { top: -10px; border-left: 3px solid #20283a; bor
 #board-choices button:hover { background: #ddbb6d; color: #153a37; }
 #board-choices button:focus-visible { outline-color: #fff; }
 .experimenting #controls, .experimenting .menu, .experimenting #fallback { display: none; }
-body:not(.playing) #board-surface { width: min(320px, calc(100% - 24px)); height: 180px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+body:not(.playing) #board-surface { width: min(320px, calc(100% - 24px)); height: min(180px, 100%); left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .speaking:not(.playing) #controls > :not(#interact) { display: none; }
 dialog { position: fixed; z-index: 3; top: 50%; transform: translateY(-50%); }
 dialog.balloon { transform: none; }

@@ -25,7 +25,6 @@ function replaceOnce(text, from, to) {
 }
 const scriptBody = (file) => read(`assets/${file}`).replace(/^import .*;\n/gm, "").replace(/^export /gm, "");
 let entry = scriptBody("plaza-entry.js");
-entry = replaceOnce(entry, 'import("./plaza.js")', "Promise.resolve({ startPlaza: previewStartPlaza })");
 entry = replaceOnce(entry, 'script.src = new URL("./phaser.min.js", import.meta.url).href;', `script.textContent = ${JSON.stringify(read("assets/phaser.min.js"))};`);
 entry = replaceOnce(entry, "document.head.append(script);", "document.head.append(script);\n    if (window.Phaser) script.onload();");
 entry = replaceOnce(entry, '(name) => new URL(`./${name}`, import.meta.url).href', "(name) => previewAssets[name]");
@@ -33,7 +32,6 @@ const bundle = [
   `/*\n${read("assets/phaser-LICENSE.txt")}\n*/`,
   `const previewAssets = ${JSON.stringify(assets)};`,
   ...["plaza-map.js", "plaza-state.js", "plaza-challenges.js", "plaza-dialogue.js", "plaza-experiments.js", "plaza.js"].map(scriptBody),
-  "const previewStartPlaza = startPlaza;",
   entry,
 ].join("\n");
 assert(!/\bimport\s*\(|import\.meta|^import /m.test(bundle), "standalone code must not import modules");

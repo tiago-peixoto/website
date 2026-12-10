@@ -1,4 +1,4 @@
-// Checks the built site: no em dash, and every internal link points at a file that exists.
+// Checks the built site: no em dash, and every internal link points at a file, and a section, that exists.
 import assert from "node:assert";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -18,6 +18,8 @@ for (const page of pages) {
     const base = url.startsWith("/") ? out : join(out, dirname(page));
     const file = join(base, url.endsWith("/") ? url + "index.html" : url);
     assert(existsSync(file), `${page} links to ${url}, which does not exist`);
+    const fragment = href.split("#")[1];
+    if (fragment) assert(readFileSync(file, "utf8").includes(`id="${fragment}"`), `${page} links to ${href}, which has no such section`);
   }
 }
 
