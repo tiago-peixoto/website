@@ -26,9 +26,11 @@ eleventyExcludeFromCollections: true
   <a href="{{ p.other }}" lang="{{ p.otherLang }}" hreflang="{{ p.otherLang }}">{{ p.otherName }}</a>
 </header>
 <main aria-label="{{ p.title }}">
+  {% comment %}Chrome gives assistive technology no heading from inside a summary, so the page heading stands on its own.{% endcomment %}
+  <h1 class="sr-only">{{ p.title }}</h1>
   <div class="stage">
     <details class="menu" open>
-      <summary><h1>{{ p.title }}</h1></summary>
+      <summary><span>{{ p.title }}</span></summary>
       <p class="eyebrow">{{ p.preview }}</p>
       <p>{{ p.intro }}</p>
       <div id="how" hidden>
