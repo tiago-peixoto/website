@@ -17,6 +17,9 @@ The intro and directory work before the game loads.
 Only “Enter the plaza” loads Phaser, the Tiled maps, and the artwork.
 Without JavaScript, the directory and regular portfolio links remain available.
 If loading fails, the entry button offers another attempt and keeps keyboard focus.
+The scene code in `plaza.js` and `plaza-map.js`, about 27 kB before compression, loads with the page and not on entry.
+Chrome 154 does not fetch a failed `import()` again before a reload, so loading on entry left the second attempt unable to work.
+If a script file fails, the page stays in its form without JavaScript.
 
 Use arrows or WASD to walk, or hold a direction button on a touch screen.
 Hold Shift to run, or toggle Run before holding a direction.
