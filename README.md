@@ -16,7 +16,7 @@ The portfolio and game share the confirmed degree wording in `src/_data/universi
 The intro and directory work before the game loads.
 Only “Enter the plaza” loads Phaser, the Tiled maps, and the artwork.
 Without JavaScript, the directory and regular portfolio links remain available.
-If loading fails, the entry button offers another attempt.
+If loading fails, the entry button offers another attempt and keeps keyboard focus.
 
 Use arrows or WASD to walk, or hold a direction button on a touch screen.
 Hold Shift to run, or toggle Run before holding a direction.

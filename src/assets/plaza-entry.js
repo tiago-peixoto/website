@@ -102,6 +102,8 @@ if (typeof dialog.show === "function") {
       document.querySelector("#fallback").hidden = false;
       document.body.classList.remove("playing");
       enter.disabled = false;
+      // Disabling the focused button dropped focus to the page; a keyboard user needs it back for the second attempt.
+      if (document.activeElement === document.body) enter.focus();
     }
   });
 }
