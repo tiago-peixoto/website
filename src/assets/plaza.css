@@ -87,7 +87,7 @@ dialog[data-tail="top"]::after { top: -10px; border-left: 3px solid #20283a; bor
 #board-choices button:hover { background: #ddbb6d; color: #153a37; }
 #board-choices button:focus-visible { outline-color: #fff; }
 .experimenting #controls, .experimenting .menu, .experimenting #fallback { display: none; }
-body:not(.playing) #board-surface { width: min(320px, calc(100% - 24px)); height: 180px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+body:not(.playing) #board-surface { width: min(320px, calc(100% - 24px)); height: min(180px, 100%); left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .speaking:not(.playing) #controls > :not(#interact) { display: none; }
 dialog { position: fixed; z-index: 3; top: 50%; transform: translateY(-50%); }
 dialog.balloon { transform: none; }
